@@ -1,4 +1,4 @@
-# Video → Deutsch 🇩🇪
+# Deutsch learning made easier 
 
 <img width="977" height="728" alt="image" src="https://github.com/user-attachments/assets/a4a60cd9-0025-42b3-8e34-8c9a48441722" />
 
