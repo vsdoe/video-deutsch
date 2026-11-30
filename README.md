@@ -1,5 +1,7 @@
 # Video → Deutsch 🇩🇪
 
+<img width="977" height="728" alt="image" src="https://github.com/user-attachments/assets/a4a60cd9-0025-42b3-8e34-8c9a48441722" />
+
 Learn German from any video. Paste a link, and you get:
 
 - 🇩🇪 **the video translated into natural spoken German**
@@ -11,6 +13,7 @@ Everything you learn is **saved automatically** in one growing list with no dupl
 You can **search** it, **delete** items, and **download Anki decks** for one video or for everything.
 
 No account and no database: your list lives in your own browser (`localStorage`).
+
 
 ## Features
 
