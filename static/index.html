@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video → Deutsch</title>
+<style>
+  /* ------------------------------------------------------------------
+     Look: a German "Vokabelheft" — squared school paper, red margin,
+     German written in Grundschrift with blue ink, English in print.
+     ------------------------------------------------------------------ */
+  @font-face { font-family:"Grundschrift"; src:url("fonts/playwrite-de-grund-latin-400-normal.woff2") format("woff2"); font-display:swap; }
+  @font-face { font-family:"Fira Sans"; src:url("fonts/fira-sans-latin-400-normal.woff2") format("woff2"); font-weight:400; font-display:swap; }
+  @font-face { font-family:"Fira Sans"; src:url("fonts/fira-sans-latin-400-italic.woff2") format("woff2"); font-weight:400; font-style:italic; font-display:swap; }
+  @font-face { font-family:"Fira Sans"; src:url("fonts/fira-sans-latin-500-normal.woff2") format("woff2"); font-weight:500; font-display:swap; }
+  @font-face { font-family:"Fira Sans"; src:url("fonts/fira-sans-latin-600-normal.woff2") format("woff2"); font-weight:600; font-display:swap; }
+
+  :root {
+    --paper:#FBFCFE;      /* notebook paper */
+    --grid:#DCE6F3;       /* Karo squares */
+    --rule:#C3D3E8;       /* row lines, slightly darker than the grid */
+    --ink:#1F3FA8;        /* royal-blue fountain-pen ink */
+    --graphite:#272B33;   /* printed text */
+    --pencil:#6A7180;     /* notes, hints */
+    --margin:#E0565B;     /* red margin line */
+    --stabilo:#FFEE58;    /* highlighter */
+    --sq:24px;            /* one square of the grid; line heights snap to it */
+    --gutter:104px;       /* left margin (space before the red line) */
+  }
+  * { box-sizing:border-box; }
+  html { background:var(--paper); }
+  body {
+    margin:0; color:var(--graphite);
+    font:400 16px/var(--sq) "Fira Sans", system-ui, sans-serif;
+    background-color:var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:var(--sq) var(--sq);
+    min-height:100vh;
+  }
+
+  .page { max-width:860px; margin:0 auto; padding:calc(var(--sq) * 2) 24px calc(var(--sq) * 4) 0; padding-left:0; position:relative; min-height:100vh; }
+  /* the red margin line runs down the whole page */
+  .page::before { content:""; position:absolute; top:0; bottom:0; left:4px; width:2px; background:var(--margin); opacity:.75; pointer-events:none; }
+  .page > * { margin-left:24px; }
+
+  a { color:var(--ink); }
+  :focus-visible { outline:2px solid var(--ink); outline-offset:3px; border-radius:2px; }
+  .hand { font-family:"Grundschrift", "Segoe Script", cursive; color:var(--ink); font-weight:400; }
+
+  /* ---------- header ---------- */
+  header { display:flex; align-items:flex-end; justify-content:space-between; gap:var(--sq); flex-wrap:wrap; margin-bottom:calc(var(--sq) * 2); }
+  .wordmark { font-size:32px; line-height:calc(var(--sq) * 2); margin:0; letter-spacing:.01em; }
+  nav { display:flex; gap:20px; flex-wrap:wrap; }
+  nav button {
+    background:none; border:0; padding:0 0 2px; cursor:pointer; font:500 16px/var(--sq) "Fira Sans", sans-serif;
+    color:var(--pencil); border-bottom:2px solid transparent;
+  }
+  nav button:hover { color:var(--graphite); }
+  nav button[aria-current="page"] { color:var(--ink); border-bottom-color:var(--ink); }
+  nav .count { font-weight:400; color:var(--pencil); }
+
+  /* ---------- general ---------- */
+  h2 { font-size:24px; line-height:calc(var(--sq) * 2); margin:calc(var(--sq) * 2) 0 0; }
+  h2.hand { font-size:24px; }
+  h3 { font:600 20px/var(--sq) "Fira Sans", sans-serif; margin:var(--sq) 0 0; }
+  p { margin:0 0 var(--sq); max-width:66ch; }
+  .note { color:var(--pencil); font-size:14px; }
+  .view[hidden] { display:none; }
+
+  button.ink, button.outline, button.text {
+    font:500 15px/var(--sq) "Fira Sans", sans-serif; cursor:pointer; border-radius:3px; padding:5px 14px;
+  }
+  button.ink { background:var(--ink); color:#fff; border:2px solid var(--ink); }
+  button.ink:hover { background:#18328a; }
+  button.ink:disabled { opacity:.55; cursor:progress; }
+  button.outline { background:var(--paper); color:var(--ink); border:1.5px solid var(--ink); }
+  button.outline:hover { background:#EEF2FB; }
+  button.text { background:none; border:0; padding:0; color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
+  button.text.red { color:#B8343A; }
+
+  input, select { font:400 17px/var(--sq) "Fira Sans", sans-serif; color:var(--graphite); }
+  .line-input {
+    background:transparent; border:0; border-bottom:2px solid var(--ink); border-radius:0;
+    padding:10px 2px 8px; width:100%;
+  }
+  .line-input::placeholder { color:#9aa3b2; }
+  .line-input:focus-visible { outline:none; background:#fff8; }
+  select.line-input { width:auto; padding-right:6px; cursor:pointer; }
+  .field-label { display:block; color:var(--pencil); font-size:14px; }
+
+  /* ---------- translate ---------- */
+  .ask { display:grid; grid-template-columns:1fr auto auto; gap:12px 20px; align-items:end; max-width:760px; }
+  .status { min-height:var(--sq); margin:var(--sq) 0 0; }
+  .status.error { color:#B8343A; }
+  .key-note { border-left:3px solid var(--margin); padding:0 0 0 12px; margin-bottom:calc(var(--sq) * 2); max-width:60ch; }
+
+  .result-head { margin-top:calc(var(--sq) * 2); }
+  .result-head h2 { font-family:"Fira Sans", sans-serif; font-weight:600; margin:0; }
+  .result-head .actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; }
+  .german p { font-size:18px; line-height:calc(var(--sq) * 1.25 + 2px); }
+  details { margin-top:var(--sq); color:var(--pencil); }
+  details summary { cursor:pointer; }
+  details div { margin-top:12px; max-width:66ch; font-size:15px; }
+
+  /* ---------- the Vokabelheft table ---------- */
+  .heft-tools { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:var(--sq) 0 12px; }
+  .heft { border-top:2px solid var(--ink); }
+  .row {
+    position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+    min-height:calc(var(--sq) * 2); border-bottom:1px solid var(--rule);
+  }
+  .row > .de, .row > .en { padding:11px 14px 12px 0; }
+  .row > .en { padding-left:14px; border-left:1.5px dashed #9fb2cc; }   /* the fold line */
+  .row .kind {
+    position:absolute; right:calc(100% + 34px); top:13px; width:80px; text-align:right;
+    font-size:13px; line-height:18px; color:var(--pencil);
+  }
+  .de .word { font-family:"Grundschrift", cursive; color:var(--ink); font-size:18px; line-height:28px; }
+  .de small, .en small { display:block; font-size:14px; line-height:20px; color:var(--pencil); margin-top:2px; }
+  .en small { font-style:italic; }
+  .row .tools { display:flex; align-items:center; gap:12px; padding:0 0 0 12px; color:var(--pencil); font-size:13px; white-space:nowrap; }
+  .row .x { background:none; border:0; cursor:pointer; color:var(--pencil); font-size:18px; padding:4px; line-height:1; }
+  .row .x:hover { color:#B8343A; }
+
+  /* folding the page over the English column */
+  .heft.folded .row { cursor:pointer; }
+  .heft.folded .row:not(.peek) > .en {
+    background:var(--paper); box-shadow:inset 7px 0 8px -7px rgba(39,43,51,.35);
+  }
+  .heft.folded .row:not(.peek) > .en > * { visibility:hidden; }
+
+  /* new to your Heft: a highlighter stroke behind the word */
+  .row.new .word {
+    background:linear-gradient(100deg, transparent 0 1%, var(--stabilo) 2% 97%, transparent 99%) no-repeat 0 60% / 100% 62%;
+    -webkit-box-decoration-break:clone; box-decoration-break:clone; padding:0 4px; margin-left:-4px;
+  }
+  .swipe .row.new .word { animation:swipe .55s ease-out both; animation-delay:calc(var(--i) * 70ms + 150ms); }
+  @keyframes swipe { from { background-size:0% 62%; } to { background-size:100% 62%; } }
+
+  .empty { color:var(--pencil); padding:var(--sq) 0; }
+
+  /* ---------- my Heft toolbar ---------- */
+  .filters { display:grid; grid-template-columns:1fr auto auto; gap:12px 20px; align-items:end; max-width:760px; }
+  .toggle { display:inline-flex; gap:8px; align-items:center; cursor:pointer; color:var(--graphite); }
+  .toggle input { accent-color:var(--ink); width:16px; height:16px; }
+
+  /* ---------- videos: like a table of contents ---------- */
+  .toc { list-style:none; padding:0; margin:var(--sq) 0 0; max-width:760px; }
+  .toc li { padding:12px 0; border-bottom:1px solid var(--rule); }
+  .toc .line { display:flex; align-items:baseline; gap:8px; }
+  .toc .title { font-weight:500; font-size:17px; }
+  .toc .dots { flex:1; border-bottom:2px dotted #a9b6c9; transform:translateY(-4px); min-width:24px; }
+  .toc .date { color:var(--pencil); font-variant-numeric:tabular-nums; }
+  .toc .sub { color:var(--pencil); font-size:14px; display:flex; gap:16px; flex-wrap:wrap; margin-top:4px; }
+
+  /* ---------- settings ---------- */
+  .settings { max-width:620px; }
+  .settings .field { margin-top:calc(var(--sq) * 1.5); }
+  .key-row { display:flex; gap:12px; align-items:end; }
+  .btn-row { display:flex; gap:12px; flex-wrap:wrap; margin-top:var(--sq); }
+
+  /* ---------- toast: a slip of paper ---------- */
+  #toast {
+    position:fixed; left:24px; bottom:24px; background:#fff; color:var(--graphite);
+    border:1px solid var(--rule); border-left:4px solid var(--ink); padding:10px 16px; max-width:min(420px, calc(100vw - 48px));
+    box-shadow:0 2px 0 var(--rule); transform:rotate(-.6deg); opacity:0; transition:opacity .2s; pointer-events:none;
+  }
+  #toast.show { opacity:1; }
+
+  /* ---------- small screens: margin shrinks, labels move inside ---------- */
+  @media (max-width:1100px) {
+    .page::before { left:14px; }
+    .page { padding-left:34px; padding-right:16px; }
+    .page > * { margin-left:0; }
+    .row .kind { position:static; width:auto; text-align:left; grid-column:1 / -1; padding-top:8px; margin-bottom:-8px; }
+  }
+  @media (max-width:600px) {
+    .ask, .filters { grid-template-columns:1fr 1fr; }
+    .ask .url-field, .filters .search { grid-column:1 / -1; }
+    .row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .row .tools { grid-column:1 / -1; padding:0 0 10px; }
+    .wordmark { font-size:26px; }
+  }
+  @media (prefers-reduced-motion:reduce) { .swipe .row.new .word { animation:none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1 class="wordmark hand">Video → Deutsch</h1>
+    <nav aria-label="Sections">
+      <button data-view="translate" aria-current="page" title="Translate a video">Übersetzen</button>
+      <button data-view="words" title="Everything you've collected">Mein Heft <span class="count">(<span id="c-items">0</span>)</span></button>
+      <button data-view="videos" title="Your videos">Videos <span class="count">(<span id="c-videos">0</span>)</span></button>
+      <button data-view="settings" title="API key and backups">Einstellungen</button>
+    </nav>
+  </header>
+
+  <!-- ============ ÜBERSETZEN ============ -->
+  <section class="view" id="view-translate">
+    <p id="key-banner" class="key-note" hidden>
+      To start, add your own OpenRouter API key under
+      <button class="text" onclick="showView('settings')">Einstellungen</button>.
+    </p>
+    <form id="form" class="ask">
+      <label class="url-field">
+        <span class="field-label">Video link</span>
+        <input id="url" class="line-input" type="url" placeholder="https://www.youtube.com/watch?v=…" required>
+      </label>
+      <label>
+        <span class="field-label">Your level</span>
+        <select id="level" class="line-input">
+          <option>A2</option><option selected>B1</option><option>B2</option><option>C1</option>
+        </select>
+      </label>
+      <button id="go" class="ink">Translate</button>
+    </form>
+    <p id="status" class="status note"></p>
+    <div id="result"></div>
+  </section>
+
+  <!-- ============ MEIN HEFT ============ -->
+  <section class="view" id="view-words" hidden>
+    <h2 class="hand" style="margin-top:0">Mein Heft</h2>
+    <p class="note">Every word, chunk and sentence from all your videos, without duplicates. New videos add to it on their own. <span id="words-count"></span></p>
+    <div class="filters">
+      <label class="search">
+        <span class="field-label">Search</span>
+        <input id="q" class="line-input" placeholder="German or English">
+      </label>
+      <label>
+        <span class="field-label">Show</span>
+        <select id="kind" class="line-input">
+          <option value="">Everything</option><option value="word">Wörter</option>
+          <option value="chunk">Chunks</option><option value="phrase">Sätze</option>
+        </select>
+      </label>
+      <label>
+        <span class="field-label">Order</span>
+        <select id="sort" class="line-input">
+          <option value="new">Newest first</option><option value="az">A to Z</option><option value="seen">Seen most often</option>
+        </select>
+      </label>
+    </div>
+    <div class="heft-tools">
+      <label class="toggle"><input type="checkbox" id="hide"> Fold the page (hide English, click a line to peek)</label>
+      <span class="btn-row" style="margin:0">
+        <button class="ink" id="anki-list">Download Anki deck</button>
+        <button class="outline" id="csv-list">Download CSV</button>
+      </span>
+    </div>
+    <div id="words-list"></div>
+  </section>
+
+  <!-- ============ VIDEOS ============ -->
+  <section class="view" id="view-videos" hidden>
+    <h2 class="hand" style="margin-top:0">Videos</h2>
+    <p class="note">Deleting a video also removes the entries that only came from that video.</p>
+    <div id="videos-list"></div>
+  </section>
+
+  <!-- ============ EINSTELLUNGEN ============ -->
+  <section class="view settings" id="view-settings" hidden>
+    <h2 class="hand" style="margin-top:0">Einstellungen</h2>
+
+    <h3>API key</h3>
+    <div class="field">
+      <label for="key" class="field-label">OpenRouter API key</label>
+      <div class="key-row">
+        <input id="key" class="line-input" type="password" placeholder="sk-or-…" autocomplete="off">
+        <button class="outline" type="button" id="toggle-key">Show</button>
+      </div>
+      <p class="note" style="margin-top:8px">Get one at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>.
+        It stays in this browser and is sent with each request to this app's server, which passes it on to OpenRouter.</p>
+    </div>
+    <div class="field">
+      <label for="model" class="field-label">Model (optional)</label>
+      <input id="model" class="line-input" placeholder="google/gemini-2.5-flash">
+      <p class="note" style="margin-top:8px">Any model ID from <a href="https://openrouter.ai/models" target="_blank" rel="noopener">openrouter.ai/models</a>. Leave it empty for the default.</p>
+    </div>
+    <button class="ink" id="save-settings">Save settings</button>
+
+    <h3 style="margin-top:calc(var(--sq) * 3)">Backup</h3>
+    <p class="note">Your Heft lives only in this browser. Clearing browser data or switching browsers loses it, so download a backup now and then. Backups never include your API key.</p>
+    <div class="btn-row">
+      <button class="outline" id="export">Download backup</button>
+      <button class="outline" id="import-btn">Restore from backup</button>
+      <input type="file" id="import" accept="application/json" hidden>
+      <button class="text red" id="wipe">Delete all videos and entries</button>
+    </div>
+  </section>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   Storage: everything is saved in localStorage (in this browser only)
+   vd.items    -> { key: item }  one entry per unique German word/chunk/sentence
+   vd.videos   -> [ video ]      every video you translated (newest first)
+   vd.settings -> { key, model }
+   ===================================================================== */
+const K = { items: "vd.items", videos: "vd.videos", settings: "vd.settings" };
+const load = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } };
+const save = (k, v) => {
+  try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+  catch { toast("Browser storage is full. Download a backup, then delete some videos."); return false; }
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const KIND_LABEL = { word: "Wort", chunk: "Chunk", phrase: "Satz" };
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+// Same entry written slightly differently ("Auf jeden Fall!" vs "auf jeden fall") = same key = no duplicate
+const normKey = (de) => String(de || "").normalize("NFC").toLowerCase().replace(/[.!?,;:]+$/g, "").replace(/\s+/g, " ").trim();
+
+// Turn the AI's three lists into one flat list of entries
+function itemsFromLearn(learn) {
+  const out = [];
+  (learn.words || []).forEach(w => out.push({ kind: "word", de: w.de, extra: w.extra, type: "Wort", en: w.en, example: w.example }));
+  (learn.chunks || []).forEach(c => out.push({ kind: "chunk", de: c.de, extra: "", type: c.type, en: c.en, example: c.example }));
+  (learn.phrases || []).forEach(p => out.push({ kind: "phrase", de: p.de, extra: "", type: "Satz", en: p.en, example: p.use }));
+  return out.filter(i => normKey(i.de));
+}
+
+// Save a translated video + merge its entries into the Heft (no duplicates)
+function saveVideo(data, url, level) {
+  const id = url.trim();
+  const video = { id, url, level, date: Date.now(), title: data.title, language: data.language, source: data.source,
+                  transcript: data.transcript, german: data.german, learn: data.learn };
+  const videos = load(K.videos, []).filter(v => v.id !== id);
+  videos.unshift(video);
+
+  const items = load(K.items, {});
+  let added = 0, known = 0;
+  for (const it of itemsFromLearn(data.learn || {})) {
+    const key = normKey(it.de);
+    if (items[key]) {
+      known++;
+      if (!items[key].videos.includes(id)) items[key].videos.push(id);
+    } else {
+      added++;
+      items[key] = { key, ...it, videos: [id], added: Date.now() };
+    }
+  }
+  save(K.videos, videos) && save(K.items, items);
+  updateCounts();
+  return { added, known };
+}
+
+function deleteItem(key) {
+  const items = load(K.items, {}); delete items[key]; save(K.items, items);
+  updateCounts(); renderWords();
+}
+
+function deleteVideo(id) {
+  if (!confirm("Delete this video?\nEntries that came only from this video are removed from your Heft too.")) return;
+  save(K.videos, load(K.videos, []).filter(v => v.id !== id));
+  const items = load(K.items, {});
+  for (const [key, it] of Object.entries(items)) {
+    it.videos = it.videos.filter(v => v !== id);
+    if (!it.videos.length) delete items[key];
+  }
+  save(K.items, items);
+  updateCounts(); renderVideos();
+  toast("Video deleted");
+}
+
+function updateCounts() {
+  $("c-items").textContent = Object.keys(load(K.items, {})).length;
+  $("c-videos").textContent = load(K.videos, []).length;
+}
+
+/* ============================ Navigation ============================ */
+function showView(name) {
+  document.querySelectorAll(".view").forEach(v => v.hidden = v.id !== "view-" + name);
+  document.querySelectorAll("nav button").forEach(b => b.toggleAttribute("aria-current", b.dataset.view === name));
+  document.querySelector("nav [aria-current]")?.setAttribute("aria-current", "page");
+  if (name === "words") renderWords();
+  if (name === "videos") renderVideos();
+  if (name === "settings") fillSettings();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
+
+/* ============================ The Heft table ============================ */
+// One component for both the result page and "Mein Heft"
+function heftHtml(items, { newSince = Infinity, deletable = false, folded = false, swipe = false } = {}) {
+  if (!items.length) return "";
+  const rows = items.map((i, n) => {
+    const isNew = (i.added ?? 0) >= newSince;
+    const sub = [i.extra, i.kind === "chunk" ? i.type : ""].filter(Boolean).join(", ");
+    return `<div class="row${isNew ? " new" : ""}" style="--i:${n}">
+      <span class="kind">${esc(KIND_LABEL[i.kind])}</span>
+      <div class="de"><span class="word">${esc(i.de)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</div>
+      <div class="en"><span>${esc(i.en)}</span>${i.example ? `<small>${esc(i.example)}</small>` : ""}</div>
+      ${deletable ? `<div class="tools"><span title="Number of videos this came up in">in ${i.videos.length} ${i.videos.length === 1 ? "video" : "videos"}</span>
+        <button class="x" aria-label="Remove ${esc(i.de)}" data-act="del-item" data-id="${esc(i.key)}">✕</button></div>` : "<div></div>"}
+    </div>`;
+  }).join("");
+  return `<div class="heft${folded ? " folded" : ""}${swipe ? " swipe" : ""}">${rows}</div>`;
+}
+// Clicking a line on a folded page lifts the fold for that line
+document.addEventListener("click", (e) => {
+  const row = e.target.closest(".heft.folded .row");
+  if (row && !e.target.closest("[data-act]")) row.classList.toggle("peek");
+});
+
+/* ============================ Übersetzen ============================ */
+let serverHasKey = false;
+fetch("/api/config").then(r => r.json()).then(c => {
+  serverHasKey = c.server_has_key;
+  $("model").placeholder = c.default_model;
+  checkKeyBanner();
+}).catch(() => {});
+function checkKeyBanner() { $("key-banner").hidden = serverHasKey || !!load(K.settings, {}).key; }
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const url = $("url").value.trim(), level = $("level").value;
+  const s = load(K.settings, {});
+  if (!serverHasKey && !s.key) { toast("Add your API key first."); showView("settings"); return; }
+
+  $("go").disabled = true; $("go").textContent = "Translating…"; $("result").innerHTML = "";
+  $("status").className = "status note";
+  $("status").textContent = "Fetching subtitles, translating and picking out words. Long videos take a minute or two.";
+  try {
+    const headers = { "Content-Type": "application/json" };
+    if (s.key) headers["X-API-Key"] = s.key;
+    if (s.model) headers["X-Model"] = s.model;
+    const res = await fetch("/api/process", { method: "POST", headers, body: JSON.stringify({ url, level }) });
+    const data = await res.json().catch(() => ({ detail: "The server answered with an error (" + res.status + ")." }));
+    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Something went wrong on the server.");
+    const { added, known } = saveVideo(data, url, level);
+    $("status").textContent = `Added ${added} new ${added === 1 ? "entry" : "entries"} to your Heft` + (known ? `, ${known} you already had.` : ".");
+    renderResult(load(K.videos, [])[0], true);
+  } catch (err) {
+    $("status").className = "status error";
+    $("status").textContent = err.message;
+  } finally {
+    $("go").disabled = false; $("go").textContent = "Translate";
+  }
+});
+
+function renderResult(v, swipe = false) {
+  const stored = load(K.items, {});
+  // use the stored entry when it still exists, so "new" highlighting is based on when you first saw it
+  const items = itemsFromLearn(v.learn || {}).map(i => ({ ...i, ...(stored[normKey(i.de)] ? { added: stored[normKey(i.de)].added } : { added: 0 }) }));
+  const of = (k) => items.filter(i => i.kind === k);
+  const paras = String(v.german || "").split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join("");
+  const sourceText = v.source === "whisper" ? "from the audio" : "from subtitles";
+  const block = (title, list) => list.length ? `<h2 class="hand">${title}</h2>${heftHtml(list, { newSince: v.date, folded: true, swipe })}` : "";
+
+  $("result").innerHTML = `
+    <div class="result-head">
+      <h2>${esc(v.title || "Video")}</h2>
+      <p class="note" style="margin:4px 0 0">Original language ${esc(v.language)}, transcript ${sourceText}. <a href="${esc(v.url)}" target="_blank" rel="noopener">Watch the video</a></p>
+      ${v.learn?.summary ? `<p style="margin-top:12px">${esc(v.learn.summary)}</p>` : ""}
+      <div class="actions">
+        <button class="ink" data-act="anki-video" data-id="${esc(v.id)}">Download Anki deck</button>
+        <button class="outline" data-act="csv-video" data-id="${esc(v.id)}">Download CSV</button>
+      </div>
+    </div>
+    <h2 class="hand">Auf Deutsch</h2>
+    <div class="german">${paras}</div>
+    <details><summary>Show the original transcript</summary><div>${esc(v.transcript)}</div></details>
+    <p class="note" style="margin-top:calc(var(--sq) * 2)">The English side is folded away. Say the meaning out loud, then click the line to check. Highlighted entries are new to your Heft.</p>
+    ${block("Wörter", of("word"))}
+    ${block("Chunks", of("chunk"))}
+    ${block("Sätze zum Klauen", of("phrase"))}`;
+}
+
+/* ============================ Mein Heft ============================ */
+function filteredItems() {
+  const q = $("q").value.trim().toLowerCase(), kind = $("kind").value, sort = $("sort").value;
+  let list = Object.values(load(K.items, {}));
+  if (kind) list = list.filter(i => i.kind === kind);
+  if (q) list = list.filter(i => [i.de, i.en, i.extra, i.example].join(" ").toLowerCase().includes(q));
+  const bare = (k) => k.replace(/^(der|die|das|sich) /, "");
+  if (sort === "az") list.sort((a, b) => bare(a.key).localeCompare(bare(b.key), "de"));
+  else if (sort === "seen") list.sort((a, b) => b.videos.length - a.videos.length || b.added - a.added);
+  else list.sort((a, b) => b.added - a.added);
+  return list;
+}
+
+function renderWords() {
+  const list = filteredItems(), total = Object.keys(load(K.items, {})).length;
+  const latest = load(K.videos, [])[0];
+  $("words-count").textContent = !total ? "" : list.length === total ? `${total} entries so far.` : `Showing ${list.length} of ${total}.`;
+  if (!total) { $("words-list").innerHTML = `<p class="empty">Your Heft is empty. Translate a video and its words land here.</p>`; return; }
+  if (!list.length) { $("words-list").innerHTML = `<p class="empty">Nothing matches that search.</p>`; return; }
+  $("words-list").innerHTML = heftHtml(list, { deletable: true, folded: $("hide").checked, newSince: latest ? latest.date : Infinity });
+}
+["q", "kind", "sort", "hide"].forEach(id => $(id).addEventListener("input", renderWords));
+
+/* ============================ Videos ============================ */
+function renderVideos() {
+  const videos = load(K.videos, []), items = Object.values(load(K.items, {}));
+  if (!videos.length) { $("videos-list").innerHTML = `<p class="empty">No videos yet. Paste a link under Übersetzen to start.</p>`; return; }
+  $("videos-list").innerHTML = `<ol class="toc">${videos.map(v => {
+    const n = items.filter(i => i.videos.includes(v.id)).length;
+    return `<li>
+      <div class="line"><span class="title">${esc(v.title || v.url)}</span><span class="dots"></span>
+        <span class="date">${new Date(v.date).toLocaleDateString("de-DE")}</span></div>
+      <div class="sub">
+        <span>${esc(v.language)}, level ${esc(v.level)}, ${n} ${n === 1 ? "entry" : "entries"} in your Heft</span>
+        <button class="text" data-act="open-video" data-id="${esc(v.id)}">Open</button>
+        <button class="text" data-act="anki-video" data-id="${esc(v.id)}">Anki deck</button>
+        <button class="text red" data-act="del-video" data-id="${esc(v.id)}">Delete</button>
+      </div></li>`;
+  }).join("")}</ol>`;
+}
+function openVideo(id) {
+  const v = load(K.videos, []).find(x => x.id === id);
+  if (!v) return;
+  showView("translate"); $("status").textContent = ""; renderResult(v);
+}
+
+/* ============================ Exports ============================ */
+function itemsOfVideo(id) { return Object.values(load(K.items, {})).filter(i => i.videos.includes(id)); }
+
+function withSources(list) {
+  const titles = Object.fromEntries(load(K.videos, []).map(v => [v.id, v.title || v.url]));
+  return list.map(i => ({ ...i, source: i.videos.map(v => titles[v]).filter(Boolean).join(" | ") }));
+}
+
+async function downloadAnki(name, list) {
+  if (!list.length) return toast("There's nothing to export yet.");
+  toast("Building your Anki deck…");
+  const res = await fetch("/api/anki", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, items: withSources(list).map(i => ({ de: i.de, extra: i.extra || "", type: i.type || "", en: i.en || "", example: i.example || "", source: i.source })) }) });
+  if (!res.ok) return toast("The Anki deck couldn't be built. Check the server window for the error.");
+  download(await res.blob(), fileName(name) + ".apkg");
+  toast("Anki deck downloaded. Double-click it to import.");
+}
+
+function downloadCsv(name, list) {
+  if (!list.length) return toast("There's nothing to export yet.");
+  const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;
+  const rows = [["German", "Extra", "Type", "English", "Example", "Videos"]]
+    .concat(withSources(list).map(i => [i.de, i.extra, i.type, i.en, i.example, i.source]));
+  download(new Blob(["﻿" + rows.map(r => r.map(q).join(",")).join("\n")], { type: "text/csv" }), fileName(name) + ".csv");
+}
+
+function download(blob, name) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const fileName = (s) => String(s).replace(/[^\wäöüÄÖÜß-]+/g, "_").slice(0, 60);
+const videoTitle = (id) => (load(K.videos, []).find(v => v.id === id) || {}).title || "Video";
+
+function ankiForVideo(id) { downloadAnki("Video-Deutsch::" + videoTitle(id), itemsOfVideo(id)); }
+function csvForVideo(id) { downloadCsv(videoTitle(id), itemsOfVideo(id)); }
+$("anki-list").addEventListener("click", () => downloadAnki("Video-Deutsch::Mein Heft", filteredItems()));
+$("csv-list").addEventListener("click", () => downloadCsv("mein-heft", filteredItems()));
+
+/* ============================ Einstellungen ============================ */
+function fillSettings() { const s = load(K.settings, {}); $("key").value = s.key || ""; $("model").value = s.model || ""; }
+$("toggle-key").addEventListener("click", () => {
+  const k = $("key"); k.type = k.type === "password" ? "text" : "password";
+  $("toggle-key").textContent = k.type === "password" ? "Show" : "Hide";
+});
+$("save-settings").addEventListener("click", () => {
+  save(K.settings, { key: $("key").value.trim(), model: $("model").value.trim() });
+  checkKeyBanner(); toast("Settings saved.");
+});
+
+$("export").addEventListener("click", () => {
+  const backup = { app: "video-deutsch", version: 1, exported: new Date().toISOString(),
+                   items: load(K.items, {}), videos: load(K.videos, []) };  // the API key is NOT included
+  download(new Blob([JSON.stringify(backup)], { type: "application/json" }), `video-deutsch-backup-${new Date().toISOString().slice(0, 10)}.json`);
+});
+$("import-btn").addEventListener("click", () => $("import").click());
+$("import").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const b = JSON.parse(await file.text());
+    if (b.app !== "video-deutsch") throw new Error();
+    // Merge with what's already here (nothing gets overwritten or duplicated)
+    const videos = load(K.videos, []), ids = new Set(videos.map(v => v.id));
+    (b.videos || []).forEach(v => { if (!ids.has(v.id)) videos.push(v); });
+    videos.sort((a, c) => c.date - a.date);
+    const items = load(K.items, {});
+    for (const [key, it] of Object.entries(b.items || {})) {
+      if (items[key]) items[key].videos = [...new Set([...items[key].videos, ...it.videos])];
+      else items[key] = it;
+    }
+    save(K.videos, videos) && save(K.items, items);
+    updateCounts(); toast("Backup restored.");
+  } catch { toast("That file isn't a Video → Deutsch backup."); }
+  e.target.value = "";
+});
+$("wipe").addEventListener("click", () => {
+  if (!confirm("Delete all videos and every entry in your Heft? Your API key stays.")) return;
+  localStorage.removeItem(K.items); localStorage.removeItem(K.videos);
+  updateCounts(); $("result").innerHTML = ""; toast("All videos and entries deleted.");
+});
+
+// One click handler for all list buttons (safe with apostrophes like "geht's" in words or URLs)
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const id = b.dataset.id;
+  ({ "del-item": deleteItem, "del-video": deleteVideo, "open-video": openVideo,
+     "anki-video": ankiForVideo, "csv-video": csvForVideo })[b.dataset.act]?.(id);
+});
+
+updateCounts();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+Fonts bundled with this project (both under the SIL Open Font License 1.1, https://openfontlicense.org):
+
+- Playwrite DE Grund, by TypeTogether (German school handwriting, "Grundschrift")
+  https://fonts.google.com/specimen/Playwrite+DE+Grund
+- Fira Sans, by Carrois Apostrophe / Erik Spiekermann for Mozilla
+  https://fonts.google.com/specimen/Fira+Sans
+
+Files taken from the @fontsource packages on npm.

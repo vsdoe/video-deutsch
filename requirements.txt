@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+yt-dlp
+openai
+python-dotenv
+genanki
+
+# Optional: only needed for videos WITHOUT subtitles (transcribes the audio on your computer).
+# Uncomment both lines. PyAV 19 breaks faster-whisper 1.2.x, so keep av below 19.
+# faster-whisper
+# av<19
